@@ -1,6 +1,9 @@
 import streamlit as st
 import requests
 import json
+import joblib
+import pandas as pd
+import os
 
 st.set_page_config(page_title="House Price Prediction", layout="wide")
 
@@ -40,22 +43,37 @@ st.write(input_data)
 
 # Predict button
 if st.button("Predict Price"):
-    # Option 1: Call FastAPI endpoint (if running)
-    # Option 2: Load model directly (for standalone demo)
+    prediction = None
     
-    # Let's try calling the API first, if it fails, fallback or show error
+    # Option 1: Try calling FastAPI (if running locally)
     api_url = "http://localhost:8000/predict"
-    
     try:
-        response = requests.post(api_url, json=input_data)
+        response = requests.post(api_url, json=input_data, timeout=1) # Short timeout
         if response.status_code == 200:
             prediction = response.json()["predicted_price"]
-            st.success(f"Estimated House Price: ${prediction * 100000:,.2f}") # Target is in 100k units
-        else:
-            st.error(f"Error from API: {response.text}")
-    except requests.exceptions.ConnectionError:
-        st.error("Could not connect to FastAPI backend. Make sure it's running on port 8000.")
-        st.info("Run: `uvicorn api.app:app --reload` in a terminal.")
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+        pass # API not available, proceed to fallback
+
+    # Option 2: Load model directly (Fallback for Streamlit Cloud)
+    if prediction is None:
+        try:
+            model_path = "models/model.joblib"
+            if os.path.exists(model_path):
+                model = joblib.load(model_path)
+                # Create DataFrame with correct column order
+                cols = ["MedInc", "HouseAge", "AveRooms", "AveBedrms", "Population", "AveOccup", "Latitude", "Longitude"]
+                df = pd.DataFrame([input_data])[cols]
+                prediction = model.predict(df)[0]
+            else:
+                st.error("⚠️ Model file not found. Please ensure 'models/model.joblib' is in the repository.")
+        except Exception as e:
+            st.error(f"Error loading model: {e}")
+
+    # Display Result
+    if prediction is not None:
+        st.success(f"Estimated House Price: ${prediction * 100000:,.2f}")
+        if "response" not in locals(): # If we didn't get it from API
+            st.caption("ℹ️ Prediction generated using local model (Serverless mode).")
 
 st.markdown("---")
 st.markdown("Built with Streamlit & FastAPI")
