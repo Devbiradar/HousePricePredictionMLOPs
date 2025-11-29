@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+mlflow
+dvc
+fastapi
+uvicorn
+xgboost
+streamlit
+joblib
+torch
+torch-directml

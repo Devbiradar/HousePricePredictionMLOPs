@@ -1,0 +1,58 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python src/data_pipeline.py
+    deps:
+    - path: src/data_pipeline.py
+      hash: md5
+      md5: aa5556918e77569fa4e987907b835b32
+      size: 679
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: fed3fc47bc2ca6e228333d54d4843be0.dir
+      size: 1915882
+      nfiles: 2
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: fed3fc47bc2ca6e228333d54d4843be0.dir
+      size: 1915882
+      nfiles: 2
+    - path: src/train.py
+      hash: md5
+      md5: da754742a1cf24913cc86ce10ee26439
+      size: 6072
+    outs:
+    - path: metrics
+      hash: md5
+      md5: 6c988e9753131d571b2c60d109b62b40.dir
+      size: 106
+      nfiles: 1
+    - path: models
+      hash: md5
+      md5: 3a514b2b6467e2842a11303abbdfdce1.dir
+      size: 458805
+      nfiles: 1
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: f2c2766a8557fcd5cd58b63f4274b957
+      size: 382708
+    - path: models/model.joblib
+      hash: md5
+      md5: 691ccd05fa8b7bf1193e2aa405799888
+      size: 458805
+    - path: src/evaluate.py
+      hash: md5
+      md5: 7ef45008591fb935739ebbb730cac5ed
+      size: 1609
+    outs:
+    - path: eval_results/metrics.json
+      hash: md5
+      md5: e3ff3dba99f0c974dce46f14b646e8fc
+      size: 106

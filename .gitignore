@@ -1,0 +1,9 @@
+/models
+/metrics
+/eval_results
+mlruns/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+venv/
