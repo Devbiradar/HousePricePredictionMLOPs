@@ -10,4 +10,4 @@ xgboost
 streamlit
 joblib
 torch
-torch-directml
+
